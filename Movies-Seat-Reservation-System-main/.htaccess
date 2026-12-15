@@ -1,0 +1,30 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Strip port 10000 or any internal port number if leaked in host
+    RewriteCond %{HTTP_HOST} ^([^:]+):[0-9]+$
+    RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+    # Redirect HTTP to HTTPS behind Render's reverse proxy
+    RewriteCond %{HTTP:X-Forwarded-Proto} =http
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Direct routing for admin directory to prevent trailing-slash port leaks
+    RewriteRule ^admin/?$ admin/index.php [L]
+</IfModule>
+
+# Disable Directory Browsing
+Options -Indexes
+
+# PHP upload settings for movie posters
+<IfModule mod_php8.c>
+    php_value upload_max_filesize 25M
+    php_value post_max_size 30M
+    php_value memory_limit 128M
+</IfModule>
+<IfModule mod_php.c>
+    php_value upload_max_filesize 25M
+    php_value post_max_size 30M
+    php_value memory_limit 128M
+</IfModule>
